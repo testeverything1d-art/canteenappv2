@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Time Setup</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="setup-container">
+    <h2>First Time Setup</h2>
+    <p class="subtitle">Create your admin account and permanent security key</p>
+
+    <form id="setupForm" class="form">
+        <label>Admin ID</label>
+        <input type="text" id="adminId" placeholder="Enter Admin Username" required>
+
+        <label>Password</label>
+        <input type="password" id="adminPass" placeholder="Enter Admin Password" required>
+
+        <label>Permanent Security Key</label>
+        <input type="password" id="securityKey" placeholder="Enter Security Key" required>
+
+        <button type="submit" class="btn-primary">Complete Setup</button>
+    </form>
+</div>
+
+<script src="assets/js/db.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/security.js"></script>
+<script src="assets/js/setup.js"></script>
+
+</body>
+</html>

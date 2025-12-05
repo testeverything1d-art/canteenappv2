@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <div class="topbar">
+        <h2>Admin Dashboard</h2>
+        <p id="adminName"></p>
+        <button class="btn-danger" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="dash-grid">
+
+        <div class="dash-card" onclick="goto('students.html')">
+            <h3>Manage Students</h3>
+            <p>Add / Import / Export Students</p>
+        </div>
+
+        <div class="dash-card" onclick="goto('scan.html')">
+            <h3>QR Scanner</h3>
+            <p>Scan Student QR & Register Plate Claim</p>
+        </div>
+
+        <div class="dash-card" onclick="goto('analytics.html')">
+            <h3>Analytics</h3>
+            <p>View Today's Plate Claims & Export</p>
+        </div>
+
+        <div class="dash-card" onclick="resetClaims()">
+            <h3>Reset Daily Claims</h3>
+            <p>(Requires Security Key)</p>
+        </div>
+
+        <div class="dash-card" onclick="factoryReset()">
+            <h3>Factory Reset</h3>
+            <p>Delete All Data (Requires Security Key)</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="assets/js/db.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/security.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    await openDatabase();
+
+    const user = await requireLogin();
+    if (user.role !== "admin") {
+        alert("Admins only!");
+        window.location.href = "index.html";
+        return;
+    }
+
+    document.getElementById("adminName").textContent = "Welcome, " + user.userId;
+});
+
+/* ------------------------------------------------------------
+   Navigation Helper
+------------------------------------------------------------ */
+function goto(page) {
+    window.location.href = page;
+}
+
+/* ------------------------------------------------------------
+   Reset Daily Claims
+------------------------------------------------------------ */
+async function resetClaims() {
+    const ok = await requireSecurityKey();
+    if (!ok) return;
+
+    const students = await dbGetAll("students");
+
+    for (let s of students) {
+        s.claimedToday = 0;
+        await dbPut("students", s);
+    }
+
+    alert("All today's claims reset!");
+}
+
+/* ------------------------------------------------------------
+   Factory Reset (Delete Everything)
+------------------------------------------------------------ */
+async function factoryReset() {
+    const ok = await requireSecurityKey();
+    if (!ok) return;
+
+    const confirmWipe = confirm("WARNING: This will delete ALL DATA. Continue?");
+    if (!confirmWipe) return;
+
+    await dbDeleteDatabase();
+    alert("Database wiped! Restarting setup...");
+    window.location.href = "setup.html";
+}
+</script>
+
+</body>
+</html>

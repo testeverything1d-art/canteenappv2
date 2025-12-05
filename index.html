@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Attendance - Login</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="login-container">
+    <h2>Canteen Login</h2>
+
+    <form id="loginForm" class="form">
+        <label>User ID</label>
+        <input type="text" id="loginId" placeholder="Enter User ID" required>
+
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter Password" required>
+
+        <button type="submit" class="btn-primary">Login</button>
+    </form>
+
+    <p class="forgot">
+        <a href="#" id="forgotPasswordBtn">Forgot Password?</a>
+    </p>
+</div>
+
+<script src="assets/js/db.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/security.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    await openDatabase();
+
+    // If setup not done → redirect
+    const admin = await dbGet("users", "admin");
+    const key = await dbGet("settings", "securityKeyHash");
+    if (!admin || !key) {
+        window.location.href = "setup.html";
+        return;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", loginUser);
+    document.getElementById("forgotPasswordBtn").addEventListener("click", forgotPasswordFlow);
+});
+
+/* ------------------------------------------------------------
+   LOGIN LOGIC
+------------------------------------------------------------ */
+async function loginUser(event) {
+    event.preventDefault();
+
+    const id = loginId.value.trim();
+    const pass = loginPass.value.trim();
+
+    const result = await login(id, pass);
+
+    if (!result.success) {
+        alert(result.message);
+        return;
+    }
+
+    // redirect based on role
+    if (result.role === "admin") {
+        window.location.href = "dashboard.html";
+    } else {
+        window.location.href = "scan.html";
+    }
+}
+
+/* ------------------------------------------------------------
+   FORGOT PASSWORD FLOW
+------------------------------------------------------------ */
+async function forgotPasswordFlow() {
+    const userId = prompt("Enter User ID to reset password:");
+    if (!userId) return;
+
+    const newPass = prompt("Enter New Password:");
+    if (!newPass) return;
+
+    const secKey = prompt("Enter Permanent Security Key:");
+    if (!secKey) return;
+
+    const result = await resetPasswordWithSecurityKey(userId, newPass, secKey);
+
+    if (result.success) {
+        alert("Password reset successfully!");
+    } else {
+        alert("Failed: " + result.message);
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="page-container">
+
+    <div class="topbar">
+        <h2>Student Management</h2>
+        <button class="btn-secondary" onclick="window.location.href='dashboard.html'">Back</button>
+    </div>
+
+    <div class="section">
+        <h3>Add Student</h3>
+
+        <form id="addStudentForm" class="form">
+            <label>Name</label>
+            <input type="text" id="studentName" required>
+
+            <label>Standard</label>
+            <input type="text" id="studentStd" required>
+
+            <button type="submit" class="btn-primary">Add Student</button>
+        </form>
+    </div>
+
+    <div class="section">
+        <h3>Import Students (CSV)</h3>
+        <input type="file" id="csvImport" accept=".csv">
+        <button onclick="importCSV()" class="btn-primary">Import CSV</button>
+    </div>
+
+    <div class="section">
+        <h3>Export Students to CSV</h3>
+        <button onclick="exportCSV()" class="btn-primary">Download CSV</button>
+    </div>
+
+    <div class="section">
+        <h3>All Students</h3>
+        <table id="studentsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Standard</th>
+                    <th>QR</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody id="studentRows"></tbody>
+        </table>
+    </div>
+
+    <div id="qrModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h3>Student QR Code</h3>
+            <canvas id="qrCanvas"></canvas>
+            <br>
+            <button class="btn-primary" onclick="downloadQR()">Download QR</button>
+            <button class="btn-secondary" onclick="closeQR()">Close</button>
+        </div>
+    </div>
+
+</div>
+
+<script src="assets/js/db.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/security.js"></script>
+<script src="assets/js/students.js"></script>
+
+<!-- Simple QR library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+</body>
+</html>
